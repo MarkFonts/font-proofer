@@ -3225,3 +3225,53 @@
   .lock-gate-key--busy { animation: none; opacity: 0.6; }
   .lock-gate-form--miss .lock-gate-input { animation: lock-gate-miss 900ms ease-out; }
 }
+
+/* ── Folded (iPhone Duo) ─────────────────────────────────────────────────── */
+/* Two layouts for a half-folded phone, driven by the Device Posture and Viewport Segments
+   APIs (WebKit, October 2026; behind Safari's Feature Flags until Apple turns them on, so
+   both queries are simply false everywhere else and nothing below applies). Measured on the
+   Duo 2026-12-22: held portrait the inner screen is 669px wide and the hinge runs ACROSS,
+   two segments stacked (vertical-viewport-segments: 2) -- laptop posture; held landscape
+   it is 951px wide and the hinge runs down the middle, two segments side by side
+   (horizontal-viewport-segments: 2) -- book posture. The env() values place the hinge in
+   the page's own pixels, which in a Safari tab is NOT mid-viewport (the toolbar sits above
+   the page); installed, it is. Nothing is laid across the hinge: the strip between the two
+   segments is stage padding, so content scrolls out from under it. */
+
+/* Laptop: the stacked phone layout (669 ≤ 768) with the sidebar as the whole lower leaf.
+   Preview on the upright half, the controls -- and the keyboard they summon -- on the flat
+   one. The flap goes: there is nothing to pull up or push down. */
+@media (device-posture: folded) and (vertical-viewport-segments: 2) and (max-width: 768px) {
+  .layout { --hinge: calc(env(viewport-segment-top 0 1, 0px) - env(viewport-segment-bottom 0 0, 0px)); }
+  .sidebar,
+  .sidebar.mobile-collapsed {
+    flex: none;
+    height: calc(100dvh - env(viewport-segment-top 0 1, 50dvh));
+    max-height: none !important;
+    margin-top: 0;
+    overflow-y: auto;
+    clip-path: none;
+    background: var(--bg);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .mobile-sidebar-handle,
+  .mobile-sidebar-lift-tab { display: none; }
+  .preview-area,
+  .layout:has(.sidebar.mobile-collapsed) .preview-area { --stage-foot: var(--hinge); }
+}
+
+/* Book: the desktop row (951 > 768) with the sidebar exactly one page wide and the hinge as
+   its outer margin. The bumpout goes: the sidebar is a page, not a drawer. */
+@media (device-posture: folded) and (horizontal-viewport-segments: 2) and (min-width: 769px) {
+  :root { --sidebar-width: env(viewport-segment-left 1 0, 50vw); }
+  .sidebar,
+  .sidebar.desktop-collapsed {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    box-sizing: border-box;
+    padding-right: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px));
+    overflow-y: auto;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .sidebar-bumpout { display: none; }
+}
