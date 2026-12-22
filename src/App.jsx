@@ -1801,6 +1801,21 @@ export default function App() {
   // Justify is an ALIGNMENT; Swiss Rag is a rag treatment that rides on any of the
   // other three. Only one fitting mode can be live, so it is derived, never stored.
   const [mode, setMode] = useState(() => resolveInitialMode(isCalcom, isVercel, isHarvey)) // 'big' | 'paragraph' | 'glyphs' | 'scale' | 'calcom' | 'coss' | 'vercelNew' | 'vercelDocs' | 'vercelMarket' | 'harvey'
+  // THE ACTIVE TAB STAYS IN VIEW. The phone's tab strip scrolls sideways (seven tabs on a
+  // 377px screen), and the mode a route opens in can sit past its right edge: on the Duo's
+  // closed screen Paragraph was a 2px underline stub. Centred, so a neighbour shows on each
+  // side and the strip reads as scrollable both ways; block: nearest so the page (overflow
+  // hidden) never jumps. After the fonts, or the strip is measured in the fallback face and
+  // lands somewhere else once 'Face' arrives.
+  useEffect(() => {
+    let live = true
+    document.fonts.ready.then(() => {
+      if (!live) return
+      document.querySelector('.mobile-tabs .mobile-tab.active')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+    })
+    return () => { live = false }
+  }, [mode])
   const setModeRef = useRef(mode)   // the mode the set was last made for (declared faces' availability)
 
   // UI tab: the board fills the whole preview area, so it can pan its top row up under

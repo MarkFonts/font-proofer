@@ -1809,7 +1809,9 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: var(--spacing-04, 12px) var(--spacing-04, 12px);
+    /* 8px a side, not 12: on a 377px screen (the Duo closed) the strip showed three of its
+       seven tabs; 8 fits a fourth and the cut-off one says the strip scrolls. */
+    padding: var(--spacing-04, 12px) var(--spacing-03, 8px);
     font-size: var(--type-ui-size, 0.75rem);
     font-family: 'Face', system-ui, sans-serif;
     color: var(--text-muted);
